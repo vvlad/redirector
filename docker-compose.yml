@@ -1,0 +1,13 @@
+services:
+  redirector:
+    build: .
+    environment:
+      - RACK_ENV=production
+      - HOST_HEADER_TRANSFORM=s/.test.verestiuc.com/.test/
+    restart: unless-stopped
+    labels:
+      traefik.enable: "true"
+      traefik.http.routers.projects.rule: "HostRegexp(`.+.test.verestiuc.com`) || Host(`*.test.verestiuc.com`) || Host(`test.verestiuc.com`)"
+      traefik.http.routers.projects.entrypoints: https,http
+      traefik.http.routers.projects.tls.certresolver: letsencrypt
+      traefik.http.services.projects.loadbalancer.server.port: "3000"
